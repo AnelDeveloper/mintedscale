@@ -2,38 +2,22 @@ import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, locales } from "@/lib/i18n";
 
 /**
- * Every page lives under a locale. A visitor landing on `/` is sent to the
- * language their browser asks for — Bosnian, Croatian and Serbian all map to
- * `bs`, since the site treats them as one language.
+ * Every page lives under a locale. The new site is English only for now, so
+ * every visitor, Bosnian included, lands on /en, and /bs links still work by
+ * forwarding there. When the Bosnian translation is back, restore `negotiate`
+ * (in git history) and drop the /bs forward.
  */
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  const hasLocale = locales.some(
-    (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),
-  );
-  if (hasLocale) return;
+  if (pathname === `/${defaultLocale}` || pathname.startsWith(`/${defaultLocale}/`)) return;
 
   const url = request.nextUrl.clone();
-  url.pathname = `/${negotiate(request.headers.get("accept-language"))}${pathname}`;
+  const other = locales.find((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`));
+  const rest = other ? pathname.slice(other.length + 1) : pathname;
+  url.pathname = `/${defaultLocale}${rest === "/" ? "" : rest}`;
+  // Temporary (307): /bs comes back once the new site is translated.
   return NextResponse.redirect(url);
-}
-
-function negotiate(header: string | null) {
-  if (!header) return defaultLocale;
-
-  // "bs-BA,bs;q=0.9,hr;q=0.8" → the first tag we recognise wins.
-  const tags = header
-    .split(",")
-    .map((part) => part.split(";")[0].trim().toLowerCase())
-    .filter(Boolean);
-
-  for (const tag of tags) {
-    const base = tag.split("-")[0];
-    if (base === "bs" || base === "hr" || base === "sr") return "bs";
-    if (base === "en") return "en";
-  }
-  return defaultLocale;
 }
 
 export const config = {
