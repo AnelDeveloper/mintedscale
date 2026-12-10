@@ -134,12 +134,41 @@ export const media = {
     { key: "agents", src: "/engine/app-agents.jpg" },
     { key: "tracker", src: "/engine/app-tracker.jpg" },
   ],
+  /**
+   * Partner frames. A frame with a `partner` becomes a card that opens the
+   * product built with them, in a new tab; a frame without one stays reserved
+   * ("Are you next?"). Only list products MintedScale actually built.
+   */
   films: [
-    { id: "v1", src: "", poster: "" },
-    { id: "v2", src: "", poster: "" },
+    {
+      id: "joker",
+      src: "",
+      poster: "",
+      partner: {
+        name: "Aleksandar “Joker” Ilić",
+        product: "Joker Akademija",
+        href: "https://app.jokermma.com/",
+        image: "/partners/joker.webp",
+      },
+    },
+    {
+      id: "mario",
+      src: "",
+      poster: "",
+      partner: {
+        name: "Mario Mandarić",
+        product: "Mandarić Food Cost",
+        href: "https://app.mandaricmario.com/",
+        // Photo: Wikimedia Commons, "Mario Mandaric u Noelu.jpg", CC0.
+        image: "/partners/mario.webp",
+      },
+    },
     { id: "v3", src: "", poster: "" },
-  ],
+  ] as Film[],
 };
+
+export type Partner = { name: string; product: string; href: string; image: string };
+export type Film = { id: string; src: string; poster: string; partner?: Partner };
 
 export const calculator = {
   defaults: { followers: 250_000, engagement: 3.5, price: 125 },

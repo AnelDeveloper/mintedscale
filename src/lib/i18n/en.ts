@@ -391,11 +391,13 @@ export const en = {
     eyebrow: "Partner films",
     index: "07",
     headline: ["Are you", "next?"],
-    body: "When a partner launches, their film goes here — what I built, what it earns, in their own words. Reserved, not invented.",
+    body: "Partners already live: tap a card to open the app I built for them. The next frame is reserved for you — not invented.",
     cta: "Take the first frame",
     slotLabel: "Are you next?",
     status: "Open",
     frameWord: "Frame",
+    liveStatus: "Live",
+    openApp: "Open the app",
   },
 
   faq: {

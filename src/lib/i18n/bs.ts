@@ -418,11 +418,13 @@ export const bs: Dictionary = {
     eyebrow: "Filmovi partnera",
     index: "07",
     headline: ["Jesi li ti", "sljedeći?"],
-    body: "Kada partner lansira, njegov film ide ovdje — šta sam napravio, koliko zarađuje, njegovim riječima. Rezervisano, a ne izmišljeno.",
+    body: "Partneri koji su već uživo: klikni karticu i otvori aplikaciju koju sam napravio za njih. Sljedeći kadar je rezervisan za tebe — ne izmišljen.",
     cta: "Budi prvi",
     slotLabel: "Jesi li ti sljedeći?",
     status: "Slobodno",
     frameWord: "Kadar",
+    liveStatus: "Uživo",
+    openApp: "Otvori aplikaciju",
   },
 
   faq: {
