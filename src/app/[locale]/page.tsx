@@ -1,119 +1,155 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { EcoContact } from "@/components/ecosystem/eco-contact";
-import { EcoHeader } from "@/components/ecosystem/eco-header";
-import { EcoMotion } from "@/components/ecosystem/eco-motion";
-import { EcoPlatform } from "@/components/ecosystem/eco-platform";
-import {
-  EcoBrands,
-  EcoCase,
-  EcoFinal,
-  EcoFooter,
-  EcoHero,
-  EcoStudio,
-  EcoTalent,
-  EcoWhat,
-} from "@/components/ecosystem/eco-sections";
-import { seo, site } from "@/lib/config";
-import "./home.css";
-
-const title = "MintedScale: athletes & influencers meet brands";
-const description =
-  "MintedScale connects athletes, creators and influencers with brands, and builds the apps and products that come out of it.";
-
-const shareCard = {
-  url: `/og-en.jpg?v=${seo.ogVersion}`,
-  width: 1200,
-  height: 630,
-  alt: "MintedScale. Athletes & influencers meet brands.",
-  type: "image/jpeg",
-};
-
-/**
- * The page's own metadata replaces the layout's, which still describes the
- * previous site (its film, its pitch). English only for now: the middleware
- * sends /bs to /en until the new site is translated.
- */
-export const metadata: Metadata = {
-  title: { absolute: title },
-  description,
-  alternates: { canonical: "/en", languages: { en: "/en", "x-default": "/en" } },
-  openGraph: {
-    type: "website",
-    url: "/en",
-    locale: seo.ogLocale.en,
-    title,
-    description,
-    siteName: site.name,
-    images: [shareCard],
-  },
-  twitter: { card: "summary_large_image", title, description, images: [shareCard] },
-};
+import { Apply } from "@/components/apply";
+import { Calculator } from "@/components/calculator";
+import { Concepts } from "@/components/concepts";
+import { Diagnosis } from "@/components/diagnosis";
+import { Engine } from "@/components/engine";
+import { Faq } from "@/components/faq";
+import { Films } from "@/components/films";
+import { FinalCta } from "@/components/final-cta";
+import { Hero } from "@/components/hero";
+import { Method } from "@/components/method";
+import { ScrollEffects } from "@/components/scroll-effects";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteNav } from "@/components/site-nav";
+import { Studio } from "@/components/studio";
+import { Work } from "@/components/work";
+import { media, seo, site } from "@/lib/config";
+import { getDictionary, locales } from "@/lib/i18n";
+import { transcriptFrom } from "@/lib/transcript";
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  if (locale !== "en") redirect("/en");
+  const t = getDictionary(locale);
 
-  const pageUrl = `${site.url}/en`;
+  /*
+    One linked graph rather than loose blocks: every node has an @id, so
+    search engines read "this page, on this site, by this organisation,
+    founded by this person, carrying this film" as one set of facts instead
+    of guessing whether the Organization and the video belong together.
+  */
+  const pageUrl = `${site.url}/${t.locale}`;
+  const film = media.heroVideo;
+  const pageCaptions =
+    film.captions.find((c) => c.srclang === t.locale) ?? film.captions[0];
+  const ids = {
+    org: `${site.url}/#organization`,
+    founder: `${site.url}/#founder`,
+    website: `${site.url}/#website`,
+    film: `${site.url}/#film`,
+    page: `${pageUrl}#webpage`,
+  };
+
   const schema = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Organization",
-        "@id": `${site.url}/#organization`,
+        "@id": ids.org,
         name: site.name,
         url: site.url,
-        logo: { "@type": "ImageObject", url: `${site.url}${seo.logo}`, width: 512, height: 512 },
-        image: `${site.url}/og-en.jpg`,
-        description,
+        logo: {
+          "@type": "ImageObject",
+          url: `${site.url}${seo.logo}`,
+          width: 512,
+          height: 512,
+        },
+        image: `${site.url}/og-${t.locale}.jpg`,
+        description: t.site.description,
+        slogan: t.site.tagline,
         email: site.email,
         foundingDate: "2026",
-        founder: { "@type": "Person", "@id": `${site.url}/#founder`, name: site.founder },
+        founder: { "@id": ids.founder },
         sameAs: [site.instagram, site.tiktok],
       },
       {
+        "@type": "Person",
+        "@id": ids.founder,
+        name: site.founder,
+        jobTitle: "Founder",
+        image: `${site.url}${seo.founderPhoto}`,
+        worksFor: { "@id": ids.org },
+      },
+      {
         "@type": "WebSite",
-        "@id": `${site.url}/#website`,
+        "@id": ids.website,
         url: site.url,
         name: site.name,
-        inLanguage: "en",
-        publisher: { "@id": `${site.url}/#organization` },
+        inLanguage: locales,
+        publisher: { "@id": ids.org },
       },
       {
         "@type": "WebPage",
-        "@id": `${pageUrl}#webpage`,
+        "@id": ids.page,
         url: pageUrl,
-        name: title,
-        description,
-        inLanguage: "en",
-        isPartOf: { "@id": `${site.url}/#website` },
-        about: { "@id": `${site.url}/#organization` },
-        primaryImageOfPage: `${site.url}/og-en.jpg`,
+        name: t.seo.title,
+        description: t.seo.description,
+        inLanguage: t.htmlLang,
+        isPartOf: { "@id": ids.website },
+        about: { "@id": ids.org },
+        primaryImageOfPage: `${site.url}/og-${t.locale}.jpg`,
+        video: { "@id": ids.film },
+      },
+      {
+        "@type": "VideoObject",
+        "@id": ids.film,
+        name: t.seo.film.name,
+        description: t.seo.film.description,
+        thumbnailUrl: [`${site.url}${film.poster}`],
+        uploadDate: film.uploaded,
+        duration: film.isoDuration,
+        contentUrl: `${site.url}${film.src}`,
+        embedUrl: `${pageUrl}#top`,
+        inLanguage: film.language,
+        // What is said, in this page's language, from the subtitle file.
+        transcript: transcriptFrom(pageCaptions.src),
+        caption: film.captions.map((c) => ({
+          "@type": "MediaObject",
+          contentUrl: `${site.url}${c.src}`,
+          encodingFormat: "text/vtt",
+          inLanguage: c.srclang,
+        })),
+        width: film.width,
+        height: film.height,
+        publisher: { "@id": ids.org },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        inLanguage: t.htmlLang,
+        isPartOf: { "@id": ids.page },
+        mainEntity: t.faq.items.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
       },
     ],
   };
 
   return (
-    <div id="top" className="eco">
-      <EcoHeader />
+    <>
+      <ScrollEffects />
+      <SiteNav t={t} />
       <main id="main">
-        <EcoHero />
-        <EcoWhat />
-        <EcoTalent />
-        <EcoBrands />
-        <EcoPlatform />
-        <EcoStudio />
-        <EcoCase />
-        <EcoFinal />
+        <Hero t={t} />
+        <Work t={t} />
+        <Studio t={t} />
+        <Diagnosis t={t} />
+        <Method t={t} />
+        <Engine t={t} />
+        <Calculator t={t} />
+        <Concepts t={t} />
+        <Films t={t} />
+        <Faq t={t} />
+        <Apply t={t} />
+        <FinalCta t={t} />
       </main>
-      <EcoFooter />
-      <EcoContact />
-      <EcoMotion />
+      <SiteFooter t={t} />
       <script
         type="application/ld+json"
         // "<" escaped so no string in the copy can ever close the script tag.
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }}
       />
-    </div>
+    </>
   );
 }

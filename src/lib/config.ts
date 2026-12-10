@@ -32,7 +32,7 @@ export const site = {
  * makes them fetch the new image.
  */
 export const seo = {
-  ogVersion: 3,
+  ogVersion: 2,
   logo: "/logo.png",
   /** Also the source photo for the share cards in design/og. */
   founderPhoto: "/portrait/anel.jpg",
