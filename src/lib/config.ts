@@ -230,3 +230,23 @@ export const conceptData = [
 export const platforms = ["Instagram", "TikTok", "YouTube", "X", "Twitch", "Other"];
 
 export const navTargets = ["#work", "#method", "#engine", "#calculator", "#concepts"];
+
+/**
+ * The people a creator works with. Roles and blurbs are translated in the
+ * dictionaries under `team.people`, keyed by `id`. A person with no `photo`
+ * gets a monogram tile until one is added: drop the file in public/team and
+ * set the path.
+ */
+export type TeamMember = {
+  /** Key into the dictionaries' `team.people`. */
+  id: "anel" | "aldin";
+  name: string;
+  initials: string;
+  /** Square photo in public/team; empty for the monogram tile. */
+  photo: string;
+};
+
+export const team: TeamMember[] = [
+  { id: "anel", name: "Anel Kujović", initials: "AK", photo: "/team/anel-portrait.webp" },
+  { id: "aldin", name: "Aldin Lačević", initials: "AL", photo: "/team/aldin.webp" },
+];

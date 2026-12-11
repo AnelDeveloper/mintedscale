@@ -401,9 +401,27 @@ export const en = {
     openApp: "Open the app",
   },
 
+  team: {
+    eyebrow: "Team",
+    index: "08",
+    headline: ["Who you", "work with."],
+    body: "Two people, one table: one builds the product, the other puts it in front of the right audience.",
+    bridge: { lines: ["One builds it.", "The other sells it."], flow: ["Product", "Audience"] },
+    people: {
+      anel: {
+        role: "Founder · Product & technology",
+        note: "Builds the brand, the app and the store. 8+ years of product work.",
+      },
+      aldin: {
+        role: "Sales & marketing",
+        note: "Runs marketing for athletes and creators.",
+      },
+    },
+  },
+
   faq: {
     eyebrow: "Questions",
-    index: "08",
+    index: "09",
     headline: ["Before you", "apply."],
     items: [
       {
@@ -435,7 +453,7 @@ export const en = {
 
   application: {
     eyebrow: "Apply",
-    index: "09",
+    index: "10",
     headline: ["Ready to turn your name", "into a brand?"],
     body: "If you are a creator and want to build something bigger than content, let's talk. No upfront fee — I earn when you earn.",
     writeToUs: "Or write to me",

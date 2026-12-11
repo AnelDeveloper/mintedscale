@@ -428,9 +428,27 @@ export const bs: Dictionary = {
     openApp: "Otvori aplikaciju",
   },
 
+  team: {
+    eyebrow: "Tim",
+    index: "08",
+    headline: ["S kim", "radiš."],
+    body: "Dvojica za jednim stolom: jedan gradi proizvod, drugi ga dovodi do prave publike.",
+    bridge: { lines: ["Jedan gradi.", "Drugi prodaje."], flow: ["Proizvod", "Publika"] },
+    people: {
+      anel: {
+        role: "Osnivač · Proizvod i tehnologija",
+        note: "Gradi brend, aplikaciju i shop. 8+ godina iskustva u izradi proizvoda.",
+      },
+      aldin: {
+        role: "Prodaja i marketing",
+        note: "Vodi marketing za sportiste i kreatore.",
+      },
+    },
+  },
+
   faq: {
     eyebrow: "Pitanja",
-    index: "08",
+    index: "09",
     headline: ["Prije nego se", "prijaviš."],
     items: [
       {
@@ -462,7 +480,7 @@ export const bs: Dictionary = {
 
   application: {
     eyebrow: "Prijava",
-    index: "09",
+    index: "10",
     headline: ["Spremni da svoje ime", "pretvorite u brend?"],
     body: "Ako si kreator i želiš izgraditi nešto veće od sadržaja, hajde da razgovaramo. Bez plaćanja unaprijed — zarađujem kad ti zaradiš.",
     writeToUs: "Ili mi piši",

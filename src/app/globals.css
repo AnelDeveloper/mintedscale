@@ -1089,6 +1089,31 @@ html:has(dialog.ms-lightbox[open]) {
   }
 }
 
+/*
+  The team bridge: a gold rule between the two cards, and a spark that runs
+  along it from the builder's side to the seller's — product to audience.
+*/
+.ms-team-track {
+  height: 1px;
+  overflow: hidden;
+  background: linear-gradient(90deg, transparent, var(--rule-gold-strong) 20%, var(--rule-gold-strong) 80%, transparent);
+}
+
+.ms-team-spark {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, #f9edcb 50%, transparent);
+  box-shadow: 0 0 12px 1px rgba(240, 212, 134, 0.7);
+  animation: ms-team-flow 3.2s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+
+@keyframes ms-team-flow {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(286%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1113,6 +1138,7 @@ html:has(dialog.ms-lightbox[open]) {
   }
 
   .ms-strike-beam,
+  .ms-team-spark,
   .ms-grain,
   .ms-edge,
   .ms-ring::before,

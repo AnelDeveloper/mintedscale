@@ -12,6 +12,7 @@ import { ScrollEffects } from "@/components/scroll-effects";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import { Studio } from "@/components/studio";
+import { Team } from "@/components/team";
 import { Work } from "@/components/work";
 import { media, seo, site } from "@/lib/config";
 import { getDictionary, locales } from "@/lib/i18n";
@@ -140,6 +141,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <Calculator t={t} />
         <Concepts t={t} />
         <Films t={t} />
+        <Team t={t} />
         <Faq t={t} />
         <Apply t={t} />
         <FinalCta t={t} />
