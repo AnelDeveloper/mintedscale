@@ -1,4 +1,7 @@
 import { calculator, clients, heroSample, media } from "@/lib/config";
+
+/** The people whose product is already live — the partner cards further down. */
+const creators = media.films.flatMap((f) => (f.partner ? [f.partner] : []));
 import type { Dictionary } from "@/lib/i18n";
 import { ClientLogo } from "./client-logo";
 import { VideoFrame } from "./video-frame";
@@ -35,8 +38,9 @@ export function Hero({ t }: { t: Dictionary }) {
     <section id="top" className="relative">
       <div className="mx-auto w-full max-w-[var(--shell)] px-[var(--gutter)] pb-[clamp(3rem,7vh,5rem)] pt-[clamp(6rem,12vh,7.5rem)]">
         {/* ── The pitch ── */}
-        <div className="ms-lift-in" style={{ animationDelay: "60ms" }}>
+        <div className="ms-lift-in flex flex-wrap gap-3" style={{ animationDelay: "60ms" }}>
           <TrustPill t={t} />
+          {creators.length > 0 && <CreatorsPill t={t} />}
         </div>
 
         {/* The headline runs the full width now that nothing sits beside it.
@@ -136,14 +140,17 @@ export function Hero({ t }: { t: Dictionary }) {
 /**
  * The stacked-avatar trust badge, built from real prior clients.
  *
- * The reference site puts a star rating and a client count here. We have
- * neither — no creator has been through the studio yet, so there is nothing
- * to rate. What is true is four companies and seven years, so that is what
- * it says. Drop a logo file into `logo` and it replaces the monogram.
+ * The reference site puts a star rating and a client count here. We have no
+ * ratings, so there is nothing to rate. What is true is four companies and
+ * eight years, so that is what it says. Drop a logo file into `logo` and it
+ * replaces the monogram. It jumps to the work section, where each one is shown.
  */
 function TrustPill({ t }: { t: Dictionary }) {
   return (
-    <div className="ms-panel ms-gloss inline-flex flex-wrap items-center gap-x-4 gap-y-2 !rounded-full py-2 pl-2 pr-5">
+    <a
+      href="#work"
+      className="ms-panel ms-gloss inline-flex flex-wrap items-center gap-x-4 gap-y-2 !rounded-full py-2 pl-2 pr-5 transition-[border-color] duration-300 hover:border-[var(--rule-gold-strong)]"
+    >
       <ul className="flex items-center">
         {clients.map((client, i) => (
           <li
@@ -173,7 +180,41 @@ function TrustPill({ t }: { t: Dictionary }) {
         </span>
         <span className="hidden md:inline">{t.hero.pill.tail}</span>
       </p>
-    </div>
+    </a>
+  );
+}
+
+/**
+ * Its twin: the creators whose apps are already live, faces instead of
+ * logos. Counted from the partner cards in config, so it can only ever claim
+ * what the Partner films section shows — and it jumps there.
+ */
+function CreatorsPill({ t }: { t: Dictionary }) {
+  const names = creators.map((c) => c.name).join(", ");
+  return (
+    <a
+      href="#films"
+      title={names}
+      className="ms-panel ms-gloss inline-flex items-center gap-x-4 !rounded-full py-2 pl-2 pr-5 transition-[border-color] duration-300 hover:border-[var(--rule-gold-strong)]"
+    >
+      <span className="flex items-center">
+        {creators.map((c, i) => (
+          <img
+            key={c.name}
+            src={c.avatar}
+            alt=""
+            width={32}
+            height={32}
+            className="relative size-8 rounded-full border border-[var(--rule-gold)] object-cover"
+            style={{ marginLeft: i === 0 ? 0 : "-0.55rem", zIndex: creators.length - i }}
+          />
+        ))}
+      </span>
+      <span className="ms-mono whitespace-nowrap text-[0.5625rem] text-bone">
+        {t.hero.creatorsPill.lead} {creators.length} {t.hero.creatorsPill.creators}
+        <span className="sr-only">: {names}</span>
+      </span>
+    </a>
   );
 }
 

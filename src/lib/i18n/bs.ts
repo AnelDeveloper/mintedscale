@@ -66,6 +66,7 @@ export const bs: Dictionary = {
       companies: "kompanije",
       tail: "8+ godina iskustva",
     },
+    creatorsPill: { lead: "Aplikacije za", creators: "kreatora" },
   },
 
   work: {

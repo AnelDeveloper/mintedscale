@@ -149,6 +149,7 @@ export const media = {
         product: "Joker Akademija",
         href: "https://app.jokermma.com/",
         image: "/partners/joker.webp",
+        avatar: "/partners/joker-avatar.webp",
       },
     },
     {
@@ -161,13 +162,22 @@ export const media = {
         href: "https://app.mandaricmario.com/",
         // Photo: Wikimedia Commons, "Mario Mandaric u Noelu.jpg", CC0.
         image: "/partners/mario.webp",
+        avatar: "/partners/mario-avatar.webp",
       },
     },
     { id: "v3", src: "", poster: "" },
   ] as Film[],
 };
 
-export type Partner = { name: string; product: string; href: string; image: string };
+export type Partner = {
+  name: string;
+  product: string;
+  href: string;
+  /** 9:16 portrait for the partner card. */
+  image: string;
+  /** Small square face crop for the hero pill. */
+  avatar: string;
+};
 export type Film = { id: string; src: string; poster: string; partner?: Partner };
 
 export const calculator = {

@@ -60,6 +60,7 @@ export const en = {
       cta: "Run your numbers",
     },
     pill: { lead: "Shipped for", companies: "companies", tail: "8+ years of product work" },
+    creatorsPill: { lead: "Apps built for", creators: "creators" },
   },
 
   /** Prior work showcase. Company facts are public; `built` comes from config. */
