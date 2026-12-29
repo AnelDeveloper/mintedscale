@@ -20,7 +20,7 @@ export const site = {
  * makes them fetch the new image.
  */
 export const seo = {
-  ogVersion: 3,
+  ogVersion: 4,
   logo: "/logo.png",
   /** Open Graph wants language_TERRITORY, not the bare ISO code the URLs use. */
   ogLocale: { en: "en_US", bs: "bs_BA" } as Record<string, string>,

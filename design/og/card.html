@@ -1,16 +1,22 @@
 <!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700;800&display=block" rel="stylesheet">
 <style>
 *{margin:0;box-sizing:border-box}
-body{width:1200px;height:630px;background:#06302b;color:#f1fbf6;font-family:"Schibsted Grotesk",sans-serif;padding:72px 80px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.logo{display:flex;align-items:center;gap:20px;font-size:40px;font-weight:700;letter-spacing:-.03em}.logo svg{width:68px}
-h1{font-size:112px;line-height:1;letter-spacing:-.045em;font-weight:700}
-.row{background:linear-gradient(90deg,#168c72,#168c7200);border-radius:30px;padding:26px 34px;font-size:36px;font-weight:600;letter-spacing:-.025em;margin-inline:-34px}
+body{width:1200px;height:630px;background:radial-gradient(circle at 78% 45%,#c9ffe9,#7df5c9 48%);color:#04251f;font-family:"Schibsted Grotesk",sans-serif;overflow:hidden;position:relative}
+.left{position:absolute;inset:58px auto 56px 64px;width:660px;display:flex;flex-direction:column;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:16px;font-size:36px;font-weight:700;letter-spacing:-.03em}.logo svg{width:60px}
+h1{white-space:nowrap;font-size:100px;line-height:.96;letter-spacing:-.05em;font-weight:800}
+p{font-size:35px;font-weight:700;letter-spacing:-.025em}
+.phone{position:absolute;background:#050607;border-radius:44px;padding:9px;box-shadow:0 0 0 2px #0b5c4a55,0 40px 70px -18px #04251fb0}
+.phone div{width:100%;height:100%;border-radius:36px;background:#050505 center/cover}
+.a{width:292px;height:600px;left:744px;top:74px;transform:rotate(-7deg);z-index:2}.a div{background-image:url(screen-teaser.jpg)}
+.b{width:262px;height:540px;left:976px;top:-34px;transform:rotate(9deg)}.b div{background-image:url(screen-app.jpg);background-position:top}
 </style></head><body>
-<div class="logo"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#7df5c9"/><path d="M8.5 26.5V17l6.5 6.5L27.5 9.5v17" fill="none" stroke="#04251f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>MintedScale</div>
-<h1></h1><div class="row"></div>
+<div class="phone b"><div></div></div><div class="phone a"><div></div></div>
+<div class="left"><div class="logo"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#06302b"/><path d="M8.5 26.5V17l6.5 6.5L27.5 9.5v17" fill="none" stroke="#7df5c9" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>MintedScale</div>
+<h1></h1><p></p></div>
 <script>
-const copy={bs:["Ti vodi posao.<br>Mi sve ostalo.","Video, website, aplikacije i AI"],en:["You run the business.<br>We do the rest.","Video, websites, apps and AI"]}[location.hash.slice(1)||"bs"];
-document.querySelector("h1").innerHTML=copy[0];document.querySelector(".row").textContent=copy[1];
-if(location.hash==="#en")document.querySelector("h1").style.fontSize="104px";
+const copy={bs:["Ti vodi posao.<br>Mi sve ostalo.","Video, website, aplikacije i AI"],en:["You run<br>the business.<br>We do the rest.","Video, websites, apps and AI"]}[location.hash.slice(1)||"bs"];
+document.querySelector("h1").innerHTML=copy[0];document.querySelector("p").textContent=copy[1];
+if(location.hash==="#en")document.querySelector("h1").style.fontSize="92px";
 </script></body></html>
