@@ -137,8 +137,10 @@ export async function createBookingEvent(details: BookingDetails): Promise<Creat
   const canInvite = Boolean(impersonatedUser());
 
   const body: Record<string, unknown> = {
-    summary: `MintedScale call: ${details.name}`,
-    description: [
+    // Google mails an invited event to whatever address was typed in, so visitor
+    // text stays out of it; the studio email carries the details.
+    summary: canInvite ? "MintedScale call" : `MintedScale call: ${details.name}`,
+    description: canInvite ? `Reference: ${details.reference}` : [
       `Reference: ${details.reference}`,
       "",
       `Name: ${details.name}`,
@@ -166,7 +168,7 @@ export async function createBookingEvent(details: BookingDetails): Promise<Creat
   // A bare service account cannot invite attendees or mint a Meet link; both
   // require domain-wide delegation. Only ask for them when that is configured.
   if (canInvite) {
-    body.attendees = [{ email: details.email, displayName: details.name }];
+    body.attendees = [{ email: details.email }];
     body.conferenceData = {
       createRequest: {
         requestId: details.reference,

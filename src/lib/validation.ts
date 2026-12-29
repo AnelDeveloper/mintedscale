@@ -44,6 +44,18 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 /** The body is whatever was posted, so nothing about its types can be trusted. */
 const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
+/** An unknown zone would make every later date format throw, so it is dropped here. */
+function timeZone(value: unknown): string | undefined {
+  const zone = text(value);
+  if (!zone || zone.length > 64) return undefined;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: zone });
+    return zone;
+  } catch {
+    return undefined;
+  }
+}
+
 export function validateApplication(
   input: Partial<ApplicationInput>,
   e: ErrorCopy,
@@ -95,7 +107,7 @@ export function validateApplication(
       business: business || undefined,
       idea,
       slotStart: intent === "call" ? text(input.slotStart) : undefined,
-      visitorTimeZone: text(input.visitorTimeZone) || undefined,
+      visitorTimeZone: timeZone(input.visitorTimeZone),
       locale: text(input.locale) || "en",
     },
   };
