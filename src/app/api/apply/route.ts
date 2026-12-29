@@ -6,7 +6,7 @@ import { createBookingEvent, getBusyBlocks, isCalendarConfigured } from "@/lib/g
 import { getDictionary } from "@/lib/i18n";
 import { clientKey, rateLimit } from "@/lib/rate-limit";
 import { generateCandidateSlots, removeBusy } from "@/lib/slots";
-import { createReference, isBot, validateApplication } from "@/lib/validation";
+import { createReference, isBot, validateApplication, type ApplicationInput } from "@/lib/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,13 +14,13 @@ export const dynamic = "force-dynamic";
 const STUDIO_INBOX = process.env.CONTACT_INBOX || site.email;
 
 /**
- * One endpoint for both routes into the studio: a booked strategy call
- * (`intent: "call"`) and a written application (`intent: "message"`).
+ * One endpoint for both routes into the studio: a booked call
+ * (`intent: "call"`) and a written message (`intent: "message"`).
  */
 export async function POST(request: Request) {
-  let input: Record<string, string> = {};
+  let input: Partial<ApplicationInput> = {};
   try {
-    input = await request.json();
+    input = (await request.json()) ?? {};
   } catch {
     // Fall through — an empty body fails validation with a localised message.
   }
@@ -45,10 +45,7 @@ export async function POST(request: Request) {
 
   const { ok, errors, data } = validateApplication(input, e);
   if (!ok || !data) {
-    return NextResponse.json(
-      { ok: false, message: e.checkFields, errors },
-      { status: 422 },
-    );
+    return NextResponse.json({ ok: false, message: e.checkFields, errors }, { status: 422 });
   }
 
   const reference = createReference();
@@ -74,9 +71,8 @@ export async function POST(request: Request) {
         const event = await createBookingEvent({
           name: data.name,
           email: data.email,
-          platform: data.platform,
-          handle: data.handle,
-          followers: data.followers,
+          services: data.services,
+          business: data.business,
           idea: data.idea,
           startIso: data.slotStart,
           reference,
@@ -134,7 +130,6 @@ export async function POST(request: Request) {
     reference,
     calendarWritten,
     meetLink,
-    message: data.intent === "call" ? t.console.success.call : t.console.success.message,
   });
 }
 

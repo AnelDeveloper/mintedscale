@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@600;700&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+body{width:1200px;height:630px;background:#06302b;color:#f1fbf6;font-family:"Schibsted Grotesk",sans-serif;padding:72px 80px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.logo{display:flex;align-items:center;gap:20px;font-size:40px;font-weight:700;letter-spacing:-.03em}.logo svg{width:68px}
+h1{font-size:112px;line-height:1;letter-spacing:-.045em;font-weight:700}
+.row{background:linear-gradient(90deg,#168c72,#168c7200);border-radius:30px;padding:26px 34px;font-size:36px;font-weight:600;letter-spacing:-.025em;margin-inline:-34px}
+</style></head><body>
+<div class="logo"><svg viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#7df5c9"/><path d="M8.5 26.5V17l6.5 6.5L27.5 9.5v17" fill="none" stroke="#04251f" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>MintedScale</div>
+<h1></h1><div class="row"></div>
+<script>
+const copy={bs:["Ti vodi posao.<br>Mi sve ostalo.","Video, website, aplikacije i AI"],en:["You run the business.<br>We do the rest.","Video, websites, apps and AI"]}[location.hash.slice(1)||"bs"];
+document.querySelector("h1").innerHTML=copy[0];document.querySelector(".row").textContent=copy[1];
+if(location.hash==="#en")document.querySelector("h1").style.fontSize="104px";
+</script></body></html>

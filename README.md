@@ -1,8 +1,9 @@
-# MintedScale — The Creator Mint
+# MintedScale
 
-Landing page and lead system for MintedScale. Next.js 15 (App Router), React 19,
-Tailwind CSS v4, TypeScript. No runtime dependencies beyond the framework — the
-Google Calendar and email integrations are written against their HTTP APIs.
+Marketing site and booking form for MintedScale: video and profiles, websites,
+apps, custom software and AI. Next.js 15 (App Router), React 19, TypeScript, plain
+CSS. No runtime dependencies beyond the framework: the Google Calendar and email
+integrations are written against their HTTP APIs.
 
 ```bash
 npm install
@@ -14,60 +15,21 @@ npm run dev
 
 ## The house rule
 
-**Nothing on this page claims a result that has not happened.**
-
-MintedScale is taking its first creator partners, so there are no creator
-revenue figures, no client counts and no testimonials. Inventing them would
-be the fastest way to lose the exact audience being sold to — creators are
-trained to spot fabricated numbers. Instead the proof is:
-
-- **Prior product work** — real companies, named, in `config.ts` → `clients`
-- **Seven years of shipping** — a fact about the founder, not a claim about outcomes
-- **Concept builds** — plans shown in full, explicitly labelled as plans
-- **Revenue share** — the risk sits with the studio, which is why a creator should take a chance on a new one
-
-If you add a number to `src/lib/config.ts`, be ready to prove it.
-
-### Still to fill in
-
-All of these live in `src/lib/config.ts`.
-
-| What | Where | Note |
-|---|---|---|
-| Accelit and NWAR logos | `clients[].logo` | Square images in `public/clients/`. Empty falls back to the `initials` monogram, so the row looks finished either way. |
-| Your portrait | `media.portrait.src` | Renders a reserved frame until then. |
-| Partner films | `media.films[]` | Three reserved frames asking "Are you next?". Fill one when a partner launches. |
-
-As real creator results arrive, add them — that is when a results section
-earns its place on the page.
+**Nothing on this page claims a result that has not happened.** Numbers carry their
+source and date (see `src/components/results.tsx`), clients are real and named, and
+examples are labelled as examples. If you add a number, be ready to prove it.
 
 ---
 
-## Videos
+## Demo videos
 
-Every video is an empty slot until you fill it. Empty slots render as a marked
-reserved frame, so the layout is already correct.
+`public/demo/` holds the two videos in "How we do it". The labels, brackets and
+timeline drawn over them are timed by hand in `src/lib/demo-cues.ts`, in seconds of
+the video. **Re-cut a video and its cues must be re-timed.**
 
-| Slot | Format | Field in `config.ts` |
-|---|---|---|
-| Hero film | 16:9 landscape | `media.heroVideo` |
-| Engine film | 16:9 landscape | `media.engineVideo` |
-| Partner films ×3 | 9:16 portrait | `media.films[]` |
-
-Drop files in `public/videos/`, then:
-
-```ts
-heroVideo: {
-  src: "/videos/how-the-mint-works.mp4",
-  poster: "/videos/how-the-mint-works.jpg",
-}
-```
-
-The label beside the play button is copy, so it lives in the dictionaries
-(`hero.videoLabel`) and changes with the language.
-
-Encode H.264 MP4 (`-crf 23`, AAC audio) and always ship a poster — without one
-the frame is black until the first byte arrives.
+Encode H.264 MP4 without sound and keep a poster next to each file.
+`public/videos/` keeps the old intro film because links to it exist elsewhere; the
+page no longer uses it.
 
 ---
 
@@ -75,10 +37,11 @@ the frame is black until the first byte arrives.
 
 Two routes into the studio, both handled by `POST /api/apply`:
 
-- **Schedule a call** — picks a slot, writes it to Google Calendar, emails both sides.
-- **Send a message** — a written application, emailed to you.
+- **Book a call** — picks a slot, writes it to Google Calendar, emails both sides.
+- **Send a message** — emailed to you.
 
-Both collect name, email, platform, username, follower count and a description.
+Both collect name, email, what the person needs, a short message and, optionally, a
+company or profile link.
 Validation is shared between the browser and the server (`src/lib/validation.ts`),
 so inline errors always match what the API enforces.
 
@@ -103,8 +66,8 @@ Two emails go out per application, both **from** `no-reply@`:
 
 | Mail | To | Reply-to |
 |---|---|---|
-| Full application | `CONTACT_INBOX` | the creator — hit reply and you reach them |
-| Receipt | the creator | `CONTACT_INBOX` — their reply reaches you |
+| Full application | `CONTACT_INBOX` | the sender: hit reply and you reach them |
+| Receipt, in the language they used | the sender | `CONTACT_INBOX` — their reply reaches you |
 
 Nothing is ever sent *to* `no-reply@`, so that address never needs a mailbox.
 `anel@` does — set up receiving separately (Cloudflare Email Routing is free).
@@ -126,7 +89,7 @@ GOOGLE_CALENDAR_ID=anel@mintedscale.com
 
 Keep the `\n` escapes and the quotes.
 
-**Google Workspace only:** a bare service account cannot invite the creator to
+**Google Workspace only:** a bare service account cannot invite the visitor to
 the event or create a Meet link — both need domain-wide delegation. If you have
 Workspace, grant delegation for the `calendar` scope and set
 `GOOGLE_IMPERSONATED_USER=anel@mintedscale.com`. Bookings will then send a real
@@ -135,7 +98,7 @@ is still written to your calendar and both parties still get the emails.
 
 Nothing here is load-bearing. Unset it all and the site still takes applications
 — it emails them instead of writing calendar events, and slots are offered from
-studio hours marked "provisional until a partner confirms."
+studio hours marked "we confirm the time by email".
 
 ### Studio hours
 
@@ -151,25 +114,14 @@ Weekends are closed and the daily slots (10, 11, 12, 14, 15, 16) live in
 
 ---
 
-## Design system
+## Design
 
-Sampled from the coin mark, not invented.
+Two themes, Mint (default) and Dark Mint, as CSS variables on `html[data-theme]` at the
+top of `src/app/globals.css`. The visitor's choice is kept in `localStorage` and applied
+before first paint by the script in `[locale]/layout.tsx`. Type is Schibsted Grotesk.
 
-- **Black + gold.** Warm black `#080706`, gold ramp `#F7E7BC → #D9A94C → #8A5F1E`,
-  bone `#F2EDE3`. Gold is the loud voice; bone is the calm one.
-- **Type.** Archivo at heavy weights for the wordmark's plate lettering,
-  Instrument Serif *italic* for the tagline voice, Instrument Sans for body,
-  IBM Plex Mono for figures and labels.
-- **Headline logic.** Every section heading is two lines: line one bone, line two
-  gold — the same rule as MINTED/SCALE in the wordmark.
-
-Tokens live in `src/app/globals.css`. Component classes are inside
-`@layer components` on purpose, so Tailwind utilities always win a conflict —
-move them out and things like `hidden sm:inline-flex` silently stop working.
-
-Scroll reveals hide content until JS runs. An inline script in `[locale]/layout.tsx` arms
-a 2-second fallback that reveals everything regardless, deliberately outside
-React: if hydration never happens, a React-based safety net would not fire either.
+The server renders every section in its finished state. Scripts then rewind and play the
+animations, so the page is complete without JavaScript and with reduced motion.
 
 ---
 
@@ -201,7 +153,7 @@ src/lib/i18n/
 than a blank spot on the page. Add a key to `en.ts` first, then to `bs.ts`.
 
 **Numbers and URLs are not in the translations.** They live in
-`src/lib/config.ts` — figures, projections, client links, media slots. If a
+`src/lib/config.ts` — client links, people, services. If a
 price sat in both language files, changing one and forgetting the other would
 quietly show different numbers depending on the visitor's language.
 
@@ -211,18 +163,19 @@ quietly show different numbers depending on the visitor's language.
 src/
   middleware.ts           locale negotiation for /
   app/
-    [locale]/layout.tsx   fonts, metadata, hreflang, reveal bootstrap
+    [locale]/layout.tsx   font, metadata, hreflang, theme script
     [locale]/page.tsx     section order + JSON-LD
-    globals.css           design tokens and component classes
+    globals.css           themes and all styles
     api/apply/            applications and bookings
     api/availability/     open slots (free/busy aware)
   components/             one file per section, each takes `t`
   lib/
-    config.ts             ← figures, URLs, media slots (no language)
+    config.ts             ← URLs, people, clients (no language)
     i18n/                 ← all copy, per language
+    demo-cues.ts          what the demo overlays point at, and when
     validation.ts         shared browser/server rules, localised messages
     slots.ts              studio hours, timezone maths
     google-calendar.ts    service-account JWT, free/busy, event creation
     email.ts              Resend / SendGrid over HTTP
-    email-templates.ts    the studio notification and creator receipt
+    email-templates.ts    the studio notification and receipt
 ```

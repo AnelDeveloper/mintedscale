@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import type { Service } from "./config";
+import { en } from "./i18n/en";
 import { BOOKING, slotEnd } from "./slots";
 
 /**
@@ -19,22 +21,16 @@ function privateKey(): string | null {
 }
 
 export function isCalendarConfigured(): boolean {
-  return Boolean(
-    process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && privateKey() && process.env.GOOGLE_CALENDAR_ID,
-  );
+  return Boolean(process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL && privateKey() && process.env.GOOGLE_CALENDAR_ID);
 }
 
-/** Set only with domain-wide delegation: lets us invite the creator and mint a Meet link. */
+/** Set only with domain-wide delegation: lets us invite the visitor and create a Meet link. */
 function impersonatedUser(): string | undefined {
   return process.env.GOOGLE_IMPERSONATED_USER || undefined;
 }
 
 function base64url(input: Buffer | string): string {
-  return Buffer.from(input)
-    .toString("base64")
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/, "");
+  return Buffer.from(input).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
 let cachedToken: { value: string; expiresAt: number } | null = null;
@@ -59,9 +55,7 @@ async function getAccessToken(): Promise<string> {
   if (sub) claims.sub = sub;
 
   const payload = base64url(JSON.stringify(claims));
-  const signature = base64url(
-    crypto.sign("RSA-SHA256", Buffer.from(`${header}.${payload}`), key),
-  );
+  const signature = base64url(crypto.sign("RSA-SHA256", Buffer.from(`${header}.${payload}`), key));
 
   const response = await fetch(TOKEN_URL, {
     method: "POST",
@@ -123,9 +117,8 @@ export async function getBusyBlocks(timeMin: Date, timeMax: Date): Promise<BusyB
 export type BookingDetails = {
   name: string;
   email: string;
-  platform: string;
-  handle: string;
-  followers: number;
+  services: Service[];
+  business?: string;
   idea: string;
   startIso: string;
   reference: string;
@@ -144,18 +137,17 @@ export async function createBookingEvent(details: BookingDetails): Promise<Creat
   const canInvite = Boolean(impersonatedUser());
 
   const body: Record<string, unknown> = {
-    summary: `MintedScale — Strategy call · ${details.name} (${details.handle})`,
+    summary: `MintedScale call: ${details.name}`,
     description: [
       `Reference: ${details.reference}`,
       "",
       `Name: ${details.name}`,
       `Email: ${details.email}`,
-      `Platform: ${details.platform}`,
-      `Handle: ${details.handle}`,
-      `Followers: ${details.followers.toLocaleString("en-US")}`,
+      `Needs: ${details.services.map((s) => en.console.services[s]).join(", ")}`,
+      details.business ? `Company or link: ${details.business}` : "",
       details.visitorTimeZone ? `Their timezone: ${details.visitorTimeZone}` : "",
       "",
-      "Idea:",
+      "Message:",
       details.idea,
     ]
       .filter(Boolean)
@@ -211,8 +203,7 @@ export async function createBookingEvent(details: BookingDetails): Promise<Creat
   };
 
   const meetLink =
-    event.hangoutLink ??
-    event.conferenceData?.entryPoints?.find((e) => e.entryPointType === "video")?.uri;
+    event.hangoutLink ?? event.conferenceData?.entryPoints?.find((e) => e.entryPointType === "video")?.uri;
 
   return { id: event.id, htmlLink: event.htmlLink, meetLink };
 }
