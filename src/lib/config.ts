@@ -5,7 +5,7 @@
 
 export const site = {
   name: "MintedScale",
-  email: "anel@mintedscale.com",
+  email: "mintedscale@gmail.com",
   // The www host, because the apex redirects to it. Canonical links and the
   // share-card URL are built from this, and some scrapers will not follow a
   // redirect for an image.

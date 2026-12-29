@@ -58,7 +58,7 @@ reads that console, the form instead says the message was not sent and shows the
 ```bash
 RESEND_API_KEY=re_...          # or SENDGRID_API_KEY=SG...
 EMAIL_FROM="MintedScale <no-reply@mintedscale.com>"   # sending address
-CONTACT_INBOX=anel@mintedscale.com                    # receiving address
+CONTACT_INBOX=mintedscale@gmail.com                   # receiving address
 ```
 
 Verify your sending domain with the provider first, or mail lands in spam.
@@ -71,7 +71,7 @@ Two emails go out per application, both **from** `no-reply@`:
 | Receipt, in the language they used | the sender | `CONTACT_INBOX` — their reply reaches you |
 
 Nothing is ever sent *to* `no-reply@`, so that address never needs a mailbox.
-`anel@` does — set up receiving separately (Cloudflare Email Routing is free).
+`CONTACT_INBOX` does: it is a Gmail inbox, so there is nothing to set up.
 
 ### Google Calendar
 
