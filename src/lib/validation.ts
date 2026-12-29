@@ -1,9 +1,9 @@
-import { platforms } from "./config";
+import { services as offered, type Service } from "./config";
 import type { Dictionary } from "./i18n";
 
 /**
- * One validator, imported by both the console and the API routes, so the
- * inline errors a creator sees match exactly what the server enforces —
+ * One validator, imported by both the form and the API routes, so the
+ * inline errors a visitor sees match exactly what the server enforces —
  * in whichever language they are reading the page.
  */
 
@@ -14,14 +14,14 @@ export type ApplicationInput = {
   intent: Intent;
   name: string;
   email: string;
-  platform: string;
-  handle: string;
-  followers: string;
+  services: string[];
+  /** Company name or profile link. Optional, free text. */
+  business: string;
   idea: string;
   slotStart?: string;
   visitorTimeZone?: string;
   locale?: string;
-  /** Honeypot — real people never fill this in. */
+  /** Honeypot: real people never fill this in. The real field is `business`. */
   company?: string;
 };
 
@@ -31,9 +31,8 @@ export type ValidatedApplication = {
   intent: Intent;
   name: string;
   email: string;
-  platform: string;
-  handle: string;
-  followers: number;
+  services: Service[];
+  business?: string;
   idea: string;
   slotStart?: string;
   visitorTimeZone?: string;
@@ -42,24 +41,8 @@ export type ValidatedApplication = {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
-/** Accepts "412000", "412,000", "412k", "1.2M" — people write follower counts every way. */
-export function parseFollowers(raw: string): number | null {
-  const cleaned = raw.trim().toLowerCase().replace(/[,\s_]/g, "");
-  if (!cleaned) return null;
-
-  const match = cleaned.match(/^(\d+(?:\.\d+)?)([km])?$/);
-  if (!match) return null;
-
-  const value = Number(match[1]);
-  if (!Number.isFinite(value)) return null;
-
-  const multiplier = match[2] === "m" ? 1_000_000 : match[2] === "k" ? 1_000 : 1;
-  return Math.round(value * multiplier);
-}
-
-export function normaliseHandle(raw: string): string {
-  return raw.trim().replace(/^@+/, "");
-}
+/** The body is whatever was posted, so nothing about its types can be trusted. */
+const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 export function validateApplication(
   input: Partial<ApplicationInput>,
@@ -68,33 +51,28 @@ export function validateApplication(
   const errors: FieldErrors = {};
   const intent: Intent = input.intent === "call" ? "call" : "message";
 
-  const name = (input.name ?? "").trim();
+  const name = text(input.name);
   if (name.length < 2) errors.name = e.name;
   else if (name.length > 80) errors.name = e.nameLong;
 
-  const email = (input.email ?? "").trim();
+  const email = text(input.email);
   if (!email) errors.email = e.emailMissing;
   else if (!EMAIL.test(email)) errors.email = e.emailInvalid;
   else if (email.length > 160) errors.email = e.emailLong;
 
-  const platform = (input.platform ?? "").trim();
-  if (!platform) errors.platform = e.platformMissing;
-  else if (!platforms.includes(platform)) errors.platform = e.platformInvalid;
+  const asked: unknown[] = Array.isArray(input.services) ? input.services : [];
+  const services = offered.filter((service) => asked.includes(service));
+  if (services.length === 0) errors.services = e.services;
 
-  const handle = normaliseHandle(input.handle ?? "");
-  if (handle.length < 2) errors.handle = e.handle;
-  else if (handle.length > 60) errors.handle = e.handleLong;
+  const business = text(input.business);
+  if (business.length > 200) errors.business = e.businessLong;
 
-  const followers = parseFollowers(input.followers ?? "");
-  if (followers === null) errors.followers = e.followers;
-  else if (followers > 2_000_000_000) errors.followers = e.followersUnreal;
-
-  const idea = (input.idea ?? "").trim();
+  const idea = text(input.idea);
   if (idea.length < 10) errors.idea = e.idea;
   else if (idea.length > 2000) errors.idea = e.ideaLong;
 
   if (intent === "call") {
-    const slotStart = (input.slotStart ?? "").trim();
+    const slotStart = text(input.slotStart);
     if (!slotStart) errors.slotStart = e.slotMissing;
     else {
       const when = new Date(slotStart);
@@ -113,25 +91,24 @@ export function validateApplication(
       intent,
       name,
       email,
-      platform,
-      handle,
-      followers: followers!,
+      services,
+      business: business || undefined,
       idea,
-      slotStart: intent === "call" ? (input.slotStart ?? "").trim() : undefined,
-      visitorTimeZone: (input.visitorTimeZone ?? "").trim() || undefined,
-      locale: (input.locale ?? "en").trim(),
+      slotStart: intent === "call" ? text(input.slotStart) : undefined,
+      visitorTimeZone: text(input.visitorTimeZone) || undefined,
+      locale: text(input.locale) || "en",
     },
   };
 }
 
-/** Silently drop honeypot hits — a bot should get a 200 and learn nothing. */
+/** Silently drop honeypot hits: a bot should get a 200 and learn nothing. */
 export function isBot(input: Partial<ApplicationInput>): boolean {
-  return Boolean((input.company ?? "").trim());
+  return Boolean(text(input.company));
 }
 
 const REFERENCE_ALPHABET = "ACDEFGHJKLMNPQRSTUVWXYZ23456789";
 
-/** MS-2026-K7Q4 — a file number the applicant can quote back to us. */
+/** MS-2026-K7Q4: a file number the sender can quote back to us. */
 export function createReference(now = new Date()): string {
   let tail = "";
   const bytes = crypto.getRandomValues(new Uint8Array(4));

@@ -1,6 +1,6 @@
 # Mint homepage: design
 
-Date: 2026-12-29. Status: waiting for approval.
+Date: 2026-12-29. Status: approved.
 Visual reference: the approved mockup (`mintedscale-mockup/index.html`, kept outside the repo).
 Where this document and the mockup differ on looks or motion, the mockup wins.
 
@@ -33,6 +33,8 @@ understand in seconds what we do, see it being done, and book a call.
    - Od skice do aplikacije: sketch, design, then a recorded walk through the Joker app.
    - Od poruke do termina: a chat that fills a calendar, marked as an example.
    Both phones are the same component, in iPhone 18 Pro proportions.
+   Then results: 30-day views from our own Instagram dashboard, with the screenshot and its date
+   (added at Anel's request).
 4. Kako izgleda saradnja: Razgovor, Ponuda, Izrada, Objava, Održavanje.
 5. Ko nam vjeruje: the two partners, then Accelit IT, Puzzles IT, TDT Training, Nationwide Appliance Repairs.
 6. Ko šta radi: two things for "Ti", nine for "Mi", one short sequence.
@@ -66,7 +68,7 @@ server-side slot check, shared validation.
 3. Restyle the current page. Fastest, but leaves 13 sections written for creators.
 
 ## How it is built
-- Same stack: Next.js 15, React 19, Tailwind 4, no new runtime dependencies.
+- Same stack: Next.js 15, React 19, no new runtime dependencies. Tailwind is dropped; the styles are plain CSS.
 - One component per section. Text in the dictionaries, facts and links in `config.ts`.
 - Colours are CSS variables on `html[data-theme]`, set before first paint so the theme never flashes.
 - Demo cue lists (time, label, box) are data files, separate from the components that draw them.
