@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { site } from "@/lib/config";
-import { sendMail } from "@/lib/email";
+import { canReceiveMail, sendMail } from "@/lib/email";
 import { applicantReceipt, studioNotification } from "@/lib/email-templates";
 import { createBookingEvent, getBusyBlocks, isCalendarConfigured } from "@/lib/google-calendar";
 import { getDictionary } from "@/lib/i18n";
@@ -46,6 +46,14 @@ export async function POST(request: Request) {
   const { ok, errors, data } = validateApplication(input, e);
   if (!ok || !data) {
     return NextResponse.json({ ok: false, message: e.checkFields, errors }, { status: 422 });
+  }
+
+  if (!canReceiveMail()) {
+    console.error("[apply] no mail provider configured, message refused");
+    return NextResponse.json(
+      { ok: false, message: e.sendFailed.replace("{email}", STUDIO_INBOX) },
+      { status: 503 },
+    );
   }
 
   const reference = createReference();

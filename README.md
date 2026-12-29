@@ -52,7 +52,8 @@ and a 409 when someone takes a slot mid-form.
 ### Email
 
 Set one key and it sends. With neither set, messages are logged to the server
-console so you can see exactly what would have gone out.
+console so you can see exactly what would have gone out. On Vercel, where nobody
+reads that console, the form instead says the message was not sent and shows the email.
 
 ```bash
 RESEND_API_KEY=re_...          # or SENDGRID_API_KEY=SG...

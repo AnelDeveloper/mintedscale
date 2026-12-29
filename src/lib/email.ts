@@ -23,6 +23,14 @@ function from(): string {
   return process.env.EMAIL_FROM || "MintedScale <onboarding@resend.dev>";
 }
 
+/**
+ * False on a deployment without a mail key. Nobody reads the console there, so
+ * accepting a message would lose it while telling the visitor it arrived.
+ */
+export function canReceiveMail(): boolean {
+  return provider() !== "console" || !process.env.VERCEL;
+}
+
 function provider(): SendResult["provider"] {
   const explicit = process.env.EMAIL_PROVIDER?.toLowerCase();
   if (explicit === "resend" || explicit === "sendgrid") return explicit;

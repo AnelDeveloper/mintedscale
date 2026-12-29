@@ -20,7 +20,7 @@ Last reviewed: 2026-12-29
 ## Commands
 - `npm run dev`, `npm run typecheck`, `npm run build`.
 - There is no test suite, and `npm run lint` has no ESLint config behind it.
-- Everything runs without env vars: mail is then logged to the console. See `.env.example`.
+- Everything runs without env vars: mail is then logged to the console (on Vercel the form refuses messages instead). See `.env.example`.
 
 ## Workflow
 - Work on a branch in its own worktree. A push to `main` deploys production on Vercel.
